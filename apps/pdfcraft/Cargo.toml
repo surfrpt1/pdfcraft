@@ -85,4 +85,4 @@ craft-update = { workspace = true }
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "glow", "accesskit", "wayland", "x11", "persistence", "links", "clipboard"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
-eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "wayland", "x11", "persistence", "links", "clipboard"] }
+eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "persistence", "links"] }
