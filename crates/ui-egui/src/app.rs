@@ -802,11 +802,19 @@ impl eframe::App for PdfCraftApp {
     }
 
     /// Starts an update that waits for the exit. On macOS the process ends before the app is dropped.
+    #[cfg(not(target_os = "ios"))]
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         #[cfg(not(target_arch = "wasm32"))]
         if !crate::settings::is_nightly() {
             self.updater.start_pending_update();
         }
+        if let Some(at_exit) = self.at_exit.take() {
+            at_exit();
+        }
+    }
+
+    #[cfg(target_os = "ios")]
+    fn on_exit(&mut self) {
         if let Some(at_exit) = self.at_exit.take() {
             at_exit();
         }
