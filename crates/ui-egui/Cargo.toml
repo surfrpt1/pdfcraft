@@ -60,9 +60,12 @@ skrifa = "0.44"
 # (`dialogs`) sit on rfd's blocking panels and threads, so they are native too; the web saves through the
 # platform's BrowserFiles (`editing/save.rs`).
 # Agents in the open window (`agents.rs`): the ArtCraft Launcher's switch, the link host and the Agents page.
-craft = { workspace = true, features = ["update", "platform-clipboard-system", "dialogs", "automation-agents", "control-agents"] }
+craft = { workspace = true, features = ["update", "dialogs", "automation-agents", "control-agents"] }
 # Control-channel tokens.
 getrandom = "0.4"
+
+[target.'cfg(all(not(target_arch = "wasm32"), not(target_os = "ios")))'.dependencies]
+craft = { workspace = true, features = ["platform-clipboard-system"] }
 # Create ▸ Clipboard (images; already in the tree through egui-winit).
 arboard = { version = "3.6", default-features = false, features = ["image-data"] }
 
@@ -129,4 +132,4 @@ tempfile = "3.27"
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "glow", "accesskit", "persistence", "links", "clipboard"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
-eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "persistence", "links", "clipboard"] }
+eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "persistence", "links"] }
