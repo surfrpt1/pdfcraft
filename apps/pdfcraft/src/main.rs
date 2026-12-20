@@ -446,6 +446,9 @@ fn main() -> eframe::Result {
     };
     let lang = startup_lang(saved_lang.as_deref(), &options);
     let choice = renderer_choice(std::env::var("PDFCRAFT_RENDERER").ok().as_deref());
+    #[cfg(target_os = "ios")]
+    let first = eframe::Renderer::Wgpu;
+    #[cfg(not(target_os = "ios"))]
     let first = if choice == RendererChoice::Gl { eframe::Renderer::Glow } else { eframe::Renderer::Wgpu };
     let windows_build = compatibility_frame::windows_build();
     let frame_for = |renderer| compatibility_frame::frame_for(windows_build, renderer, title_bar, craft::window::policy::Backend::from_env());
@@ -485,6 +488,7 @@ fn main() -> eframe::Result {
     let final_result = match result {
         // Only a renderer that couldn't start: without a window or display at all, OpenGL can't
         // help either, and winit's own error says more.
+        #[cfg(not(target_os = "ios"))]
         Err(e @ eframe::Error::Wgpu(_)) if retry_with_gl(choice, started.get()) => {
             // Old or unusual GPUs and drivers (#461, #435, #392) can't give wgpu a device; OpenGL
             // usually still works there, so that's better than quitting.
