@@ -53,7 +53,10 @@ impl AsyncFileDialog {
     pub fn set_can_create_directories(self, _can: bool) -> Self {
         self
     }
-
+    pub fn set_parent<W: ?Sized>(self, _parent: &W) -> Self {
+        self
+    }
+    
     pub fn pick_file(self) -> impl Future<Output = Option<FileHandle>> {
         // NOTE: `pick_now` must run HERE (UI thread at tap time), not inside
         // the async block (which first polls on a worker thread).
@@ -284,4 +287,17 @@ impl MessageDialog {
     pub fn set_description(self, _text: impl Into<String>) -> Self { self }
     pub fn set_buttons(self, _buttons: MessageButtons) -> Self { self }
     pub fn show(self) -> MessageDialogResult { MessageDialogResult::Ok }
+}
+#[derive(Clone, Debug, Default)]
+pub struct AsyncMessageDialog;
+impl AsyncMessageDialog {
+    pub fn new() -> Self { Self }
+    pub fn set_level(self, _level: MessageLevel) -> Self { self }
+    pub fn set_title(self, _title: impl Into<String>) -> Self { self }
+    pub fn set_description(self, _text: impl Into<String>) -> Self { self }
+    pub fn set_buttons(self, _buttons: MessageButtons) -> Self { self }
+    pub fn set_parent<W: ?Sized>(self, _parent: &W) -> Self { self }
+    pub fn show(self) -> impl Future<Output = MessageDialogResult> {
+        async { MessageDialogResult::Ok }
+    }
 }
