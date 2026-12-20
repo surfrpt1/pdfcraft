@@ -31,7 +31,15 @@ fn parse_build(value: &str) -> Option<u32> {
 /// Whether `renderer` needs the native frame on Windows `build`: OpenGL does on Windows 10 (#8845)
 /// and Windows 11 (#9841, #9040, #9548).
 pub(crate) fn requires_native_frame(build: Option<u32>, renderer: eframe::Renderer) -> bool {
-    renderer == eframe::Renderer::Glow && build.is_some_and(|build| build >= 10240)
+    #[cfg(target_os = "ios")]
+    {
+        let _ = (build, renderer);
+        false
+    }
+    #[cfg(not(target_os = "ios"))]
+    {
+        renderer == eframe::Renderer::Glow && build.is_some_and(|build| build >= 10240)
+    }
 }
 
 /// Who draws the root window's frame for `renderer`, and whether the driver forces the native one.
