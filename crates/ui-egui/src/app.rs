@@ -110,9 +110,15 @@ impl AppServices {
     /// `intake`.
     pub fn system(ctx: &egui::Context, intake: FileIntake) -> Self {
         let wake = wake_of(ctx);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(all(not(target_arch = "wasm32"), not(target_os = "ios")))]
         {
             let clipboard = Clipboard::new(craft::platform::clipboard::SystemClipboard::new());
+            let watch = craft::platform::watch::FileWatch::new(wake.clone());
+            Self::new(wake, clipboard, recovery::prepare_platform_recovery_dir(), None, intake, watch)
+        }
+        #[cfg(target_os = "ios")]
+        {
+            let clipboard = Clipboard::new(craft::platform::clipboard::MemoryClipboard::default());
             let watch = craft::platform::watch::FileWatch::new(wake.clone());
             Self::new(wake, clipboard, recovery::prepare_platform_recovery_dir(), None, intake, watch)
         }
