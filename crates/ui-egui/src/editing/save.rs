@@ -179,7 +179,7 @@ impl PdfCraftApp {
         // anyone who can write the recovery folder can name any file there (#3923). An email
         // attachment's temporary copy asks too: that is the flow's own rule, and
         // `start_save` says why (#10241).
-        let target = if not_delivered || unredacted || self.recovered_paths.contains(&id) { SaveTarget::As } else { target };
+        let target = if cfg!(target_os = "ios") || not_delivered || unredacted || self.recovered_paths.contains(&id) { SaveTarget::As } else { target };
         let pending = PendingSave {
             key: id,
             after: Some(Box::new(after)),
@@ -453,6 +453,8 @@ impl PdfCraftApp {
         }
         let pending = self.pending_save.take_if(|p| p.key == id);
         if saved {
+            #[cfg(target_os = "ios")]
+            rfd::ios_share_file(path);
             if let Some(after) = pending.and_then(|p| p.after) {
                 after(self, ctx);
             }
