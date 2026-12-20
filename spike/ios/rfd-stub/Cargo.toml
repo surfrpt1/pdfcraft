@@ -8,6 +8,12 @@ description = "SPIKE-ONLY iOS backing for rfd 0.17 (upstream has no iOS backend)
 [features]
 default = []
 file-handle-inner = []
+xdg-portal = []
+gtk3 = []
+tokio = []
+async-std = []
+common-controls-v6 = []
+urlencoding = []
 
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2 = "0.6"
