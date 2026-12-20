@@ -198,6 +198,8 @@ unset_env = ["CRAFT_FONTS_DIR", "CRAFT_FONTS_REQUIRED", "CRAFT_I18N_DIR", "CRAFT
 
 # BEGIN port-kit framework patch
 [patch.crates-io]
+# iOS sideload: rfd has no iOS backend, swapped for spike/ios/rfd-stub.
+rfd = { path = "spike/ios/rfd-stub" }
 krilla = { git = "https://github.com/storytold/craft-libs", rev = "3d597d241e1480be136940bfa5b5ec39f19d73ee" }
 hayro = { git = "https://github.com/storytold/craft-libs", rev = "3d597d241e1480be136940bfa5b5ec39f19d73ee" }
 hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "3d597d241e1480be136940bfa5b5ec39f19d73ee" }
