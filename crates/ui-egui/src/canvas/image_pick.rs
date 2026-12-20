@@ -339,7 +339,7 @@ pub(crate) fn safe_name(s: &str) -> String {
 /// `%LOCALAPPDATA%\PdfCraft\Clipboard` (Windows), or `$XDG_CACHE_HOME/pdfcraft/clipboard` /
 /// `~/.cache/pdfcraft/clipboard` (others). Never the shared temporary folder, where another user
 /// could plant a link or a folder of their own.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(not(target_arch = "wasm32"), not(target_os = "ios")))]
 fn clipboard_dir() -> Option<std::path::PathBuf> {
     use std::path::PathBuf;
     if let Some(dir) = crate::settings::portable_dir() {
@@ -357,7 +357,7 @@ fn clipboard_dir() -> Option<std::path::PathBuf> {
 
 /// Whether `name` is a file Copy Image in Original Format writes: `<stem> p<page> img<index>.<ext>`
 /// with a JPEG or PNG extension. Only such files are ever removed from the clipboard folder.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(not(target_arch = "wasm32"), not(target_os = "ios")))]
 fn is_copied_image_name(name: &str) -> bool {
     let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
     let Some((rest, ext)) = name.rsplit_once('.') else { return false };
@@ -372,7 +372,7 @@ fn is_copied_image_name(name: &str) -> bool {
 /// Makes `dir` (a real folder, not a link, owned by us and private to us on Unix), removes the
 /// earlier copies PdfCraft wrote there, and writes `bytes` as a new file `name`. Links are never
 /// followed and nothing else in the folder is touched.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(not(target_arch = "wasm32"), not(target_os = "ios")))]
 fn write_clipboard_file(dir: &std::path::Path, name: &str, bytes: &[u8]) -> Result<std::path::PathBuf, String> {
     use std::io::Write;
     if !is_copied_image_name(name) || name.contains(['/', '\\']) {
@@ -456,7 +456,7 @@ impl PdfCraftApp {
 
     /// Writes `bytes` to PdfCraft's private clipboard folder ([`clipboard_dir`]), replacing the
     /// previous copy, and puts that file on the system clipboard.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "ios")))]
     fn put_file_on_clipboard(&mut self, name: &str, bytes: &[u8]) -> Result<(), String> {
         let dir = clipboard_dir().ok_or("there is no folder for the copied file")?;
         let path = write_clipboard_file(&dir, name, bytes)?;
@@ -464,7 +464,7 @@ impl PdfCraftApp {
         self.clipboard.write(&[Flavor::files(&[path])]).map(|_| ()).map_err(|e| e.to_string())
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(any(target_arch = "wasm32", target_os = "ios"))]
     fn put_file_on_clipboard(&mut self, _name: &str, _bytes: &[u8]) -> Result<(), String> {
         Err("the web version can't put files on the clipboard yet; use Save Image As".to_string())
     }
