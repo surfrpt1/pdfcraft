@@ -1,0 +1,54 @@
+name: ios-release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Workflow run ID containing the IPA artifact'
+        required: true
+        type: string
+      artifact_name:
+        description: 'Artifact name (e.g. PdfCraft-ios-v14.ipa)'
+        required: true
+        default: 'PdfCraft-ios-v14.ipa'
+        type: string
+      tag:
+        description: 'Release tag (e.g. ios-v14-0.23.1)'
+        required: true
+        type: string
+      title:
+        description: 'Release title (e.g. PdfCraft iOS v14 (0.23.1 base))'
+        required: true
+        type: string
+      notes:
+        description: 'Release notes'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download IPA artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-assets
+          gh run download "${{ inputs.run_id }}" --repo "${{ github.repository }}" -n "${{ inputs.artifact_name }}" -D release-assets
+          ls -lh release-assets
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES: ${{ inputs.notes }}
+        run: |
+          if [ -z "$RELEASE_NOTES" ]; then
+            RELEASE_NOTES="Sideloadable unsigned IPA for iOS / iPadOS 17.0+ (arm64, Metal/wgpu). Re-sign with AltStore, SideStore, Sideloadly, or LiveContainer."
+          fi
+          gh release create "${{ inputs.tag }}" release-assets/* \
+            --repo "${{ github.repository }}" \
+            --title "${{ inputs.title }}" \
+            --notes "$RELEASE_NOTES"
