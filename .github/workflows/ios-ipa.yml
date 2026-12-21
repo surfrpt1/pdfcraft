@@ -37,6 +37,9 @@ jobs:
           mkdir -p "$APP/models"
           cp -R assets/models/. "$APP/models/"
           ls -la "$APP/models/"
+          cp LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md "$APP/"
+          mkdir -p "$APP/licenses"
+          cp -R licenses/. "$APP/licenses/"
           VER=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
           cat > ipa-staging/Payload/PdfCraft.app/Info.plist <<'EOF'
           <?xml version="1.0" encoding="UTF-8"?>
