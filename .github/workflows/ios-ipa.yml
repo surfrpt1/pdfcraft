@@ -35,7 +35,7 @@ jobs:
           sips -z 167 167 "$SRC" --out "$APP/AppIcon83.5x83.5@2x~ipad.png"
           cp "$SRC" "$APP/AppIcon-1024.png"
           mkdir -p "$APP/models"
-          cp assets/models/*.rten "$APP/models/"
+          cp -R assets/models/. "$APP/models/"
           ls -la "$APP/models/"
           VER=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
           cat > ipa-staging/Payload/PdfCraft.app/Info.plist <<'EOF'
